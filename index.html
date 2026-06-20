@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>「不」賓果 ── 整合工具</title>
+<title>「不」賓果 整合工具</title>
 <style>
   :root{
     --bg:#FBF6EC; --paper:#fffdf8; --ink:#3a352c; --soft:#6b6357;
@@ -113,7 +113,7 @@
 <div class="wrap">
   <header>
     <h1>「不」賓果</h1>
-    <div class="sub">反向賓果 ── 圈成一線就<b>出局</b>，圈最少／沒連線的人才贏</div>
+    <div class="sub">反向賓果，圈成一線就<b>出局</b>，圈最少／沒連線的人才贏</div>
   </header>
 
   <div class="tabs">
@@ -160,7 +160,7 @@
       <div class="status" id="p_status"></div>
       <div class="legend">
         規則：圈到的格子湊成一整條線（橫／直／斜）→ <b>立即出局</b>。<br>
-        策略：被迫二選一時，想一想 ── 哪一個圈下去比較<b>不會</b>幫你連成線？能拖就拖。
+        策略：被迫二選一時，想一想哪一個圈下去比較<b>不會</b>幫你連成線，能拖就拖。
       </div>
     </div>
   </div>
@@ -173,7 +173,7 @@
         <input type="number" id="d_range" value="25" min="6" max="99" style="width:72px;">
         <button class="btn-ghost" id="d_reset">重設</button>
       </div>
-      <div class="hint">帶團投影用：每按一次抽出<b>兩個</b>數字。各學員看自己的紙本格單 ── <b>只圈你有的</b>；兩個都有就被迫二選一（圈一個、另一個這輪放掉），都沒有就跳過。數字<b>可重複</b>出現，籤不會抽完。</div>
+      <div class="hint">帶團投影用：每按一次抽出<b>兩個</b>數字，各學員看自己的紙本格單，<b>只圈你有的</b>。兩個都有就被迫二選一（圈一個、另一個這輪放掉）；其中一個你已經圈過了，就只能圈另一個；兩個都沒有就跳過。數字<b>可重複</b>出現，籤不會抽完。</div>
     </div>
 
     <div class="panel">
@@ -627,10 +627,24 @@ const THEMES={
   num:(n)=>Array.from({length:n},(_,i)=>String(i+1)),
   zhuyin:["ㄅ","ㄆ","ㄇ","ㄈ","ㄉ","ㄊ","ㄋ","ㄌ","ㄍ","ㄎ","ㄏ","ㄐ","ㄑ","ㄒ","ㄓ","ㄔ","ㄕ","ㄖ","ㄗ","ㄘ","ㄙ","ㄚ","ㄛ","ㄜ","ㄝ","ㄞ","ㄟ","ㄠ","ㄡ","ㄢ","ㄣ","ㄤ","ㄥ","ㄦ","ㄧ","ㄨ","ㄩ"],
   fruit:["🍎","🍌","🍇","🍉","🍓","🍑","🍐","🍒","🥝","🍊","🍍","🥭","🍈","🥥","🫐","🍋","🍅","🥑","🌽","🍆","🥕","🥔","🍠","🧄","🧅","🌶️"],
-  life:["吃飯","睡覺","散步","洗手","刷牙","喝水","看書","聊天","運動","唱歌","畫畫","澆花","煮飯","買菜","泡茶","聽歌","下棋","拍照","曬衣","掃地","洗碗","摺被","量血壓","做操","深呼吸"],
+  life:["吃飯","睡覺","散步","洗手","刷牙","喝水","看書","聊天","運動","唱歌","畫畫","澆花","煮飯","買菜","泡茶","聽歌","下棋","拍照","曬衣","掃地","洗碗","摺被","量血壓","做操","深呼吸","洗澡","梳頭","穿衣","綁鞋帶","擦桌","倒茶","摺紙","剪指甲","澆水","餵魚","看電視","打電話","寫字","跳舞","拍手"],
   en:["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]
 };
 function getPool(theme,n){ if(theme==="num")return THEMES.num(n*n+Math.max(8,n*4)); return THEMES[theme].slice(); }
+// 某主題在某尺寸是否有足夠不重複項目填滿
+function themeFits(theme,size){ return getPool(theme,size).length >= size*size; }
+// 依尺寸更新指定 select：填不滿的主題 disable，若當前選項失效則切回數字
+function refreshThemeOptions(selectId,size,onChange){
+  const sel=document.getElementById(selectId);
+  let curInvalid=false;
+  [...sel.options].forEach(opt=>{
+    const fits=themeFits(opt.value,size);
+    opt.disabled=!fits;
+    opt.textContent=opt.textContent.replace(/（.*?）$/,"")+(fits?"":"（"+size+"×"+size+"格數不足）");
+    if(opt.value===sel.value && !fits) curInvalid=true;
+  });
+  if(curInvalid){ sel.value="num"; if(onChange) onChange("num"); }
+}
 function makeCard(theme,size,seed){
   const rnd=mulberry32(seed);const arr=getPool(theme,size).slice();
   for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
@@ -651,7 +665,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
 // 互動遊戲
 // ============================================================
 const P={size:5,theme:"num",diag:true,board:[],marked:[],pool:[],drawn:[],cand:[],isOut:false};
-document.querySelectorAll("#p_size button").forEach(b=>b.onclick=()=>{seg(b,"#p_size");P.size=+b.dataset.size;});
+document.querySelectorAll("#p_size button").forEach(b=>b.onclick=()=>{seg(b,"#p_size");P.size=+b.dataset.size;refreshThemeOptions("p_theme",P.size,v=>{P.theme=v;});});
 document.querySelectorAll("#p_diag button").forEach(b=>b.onclick=()=>{seg(b,"#p_diag");P.diag=b.dataset.d==="1";});
 document.getElementById("p_theme").onchange=e=>P.theme=e.target.value;
 function seg(b,sel){document.querySelectorAll(sel+" button").forEach(x=>x.classList.remove("on"));b.classList.add("on");}
@@ -670,13 +684,13 @@ function pNew(){
 function pDraw(){
   if(P.isOut)return;
   if(P.cand.length>0){
-    pStatus("先完成這回合 ── 請點亮橘框的格子圈一個，才能抽下一個。","");
+    pStatus("先完成這回合，請點亮橘框的格子圈一個，才能抽下一個。","");
     return;
   }
   // 抽籤可重複：每回合從完整題庫隨機抽兩個（同一回合內兩個不同）
   const unmarkedLeft=P.marked.flat().filter(v=>!v).length;
   if(unmarkedLeft===0){
-    pStatus("整張格單都圈滿了還沒連成線 ── 太厲害，你贏了！","safe");
+    pStatus("整張格單都圈滿了還沒連成線，太厲害，你贏了！","safe");
     document.getElementById("p_draw").disabled=true;return;
   }
   const i=Math.floor(Math.random()*P.pool.length);let j=Math.floor(Math.random()*(P.pool.length-1));if(j>=i)j++;
@@ -691,17 +705,17 @@ function pDraw(){
   const uniqVals=[...new Set(has.map(h=>h[2]))];
   const drawBtn=document.getElementById("p_draw");
   if(uniqVals.length===0){
-    pStatus("你的格單上「"+a+"」「"+b+"」都沒有 ── 跳過，運氣不錯！","safe");
+    pStatus("你的格單上「"+a+"」「"+b+"」都沒有，跳過，運氣不錯！","safe");
     document.getElementById("p_meta").innerHTML="<div class='big'>都沒有 → 跳過</div>這回合不用圈，可直接抽下一個。";
     P.cand=[];pBoard();
     drawBtn.disabled=false;            // 沒得圈，可續抽
   }else if(uniqVals.length===1){
-    pStatus("你只有「"+uniqVals[0]+"」── 規則上必須圈它（點橘框格）。","");
+    pStatus("你只有「"+uniqVals[0]+"」，規則上必須圈它（點橘框格）。","");
     document.getElementById("p_meta").innerHTML="<div class='big'>只有一個 → 必須圈</div>點亮橘框的格子圈起來。";
     pBoard();
     drawBtn.disabled=true;             // 鎖住，逼使用者先圈
   }else{
-    pStatus("兩個你都有！被迫二選一 ── 點其中一個圈，另一個放過。","");
+    pStatus("兩個你都有！被迫二選一，點其中一個圈，另一個放過。","");
     document.getElementById("p_meta").innerHTML="<div class='big'>都有 → 二選一</div>想一想哪個比較不會幫你連線，再點。";
     pBoard();
     drawBtn.disabled=true;             // 鎖住，逼使用者先選
@@ -729,7 +743,7 @@ function pClick(r,c){
   if(!isCand){
     const tds=document.querySelectorAll("#p_board td");const cell=tds[r*P.size+c];
     cell.classList.remove("shake");void cell.offsetWidth;cell.classList.add("shake");
-    pStatus("這格不是這回合抽到的 ── 請點亮著橘框的格子。","");
+    pStatus("這格不是這回合抽到的，請點亮著橘框的格子。","");
     return;
   }
   P.marked[r][c]=true;P.cand=[];   // 圈一個就結束本回合（二選一只能圈一個）
@@ -740,11 +754,11 @@ function pCheck(){
   const ln=pLine();
   if(ln){P.isOut=true;const tds=document.querySelectorAll("#p_board td");
     ln.forEach(([r,c])=>tds[r*P.size+c].classList.add("linealert"));
-    pStatus("⚠ 連成一線 ── 出局！（這正是要避免的）","out");
+    pStatus("⚠ 連成一線，出局！（這正是要避免的）","out");
     document.getElementById("p_draw").disabled=true;
   }else{const mc=P.marked.flat().filter(Boolean).length;
     document.getElementById("p_draw").disabled=false;   // 已圈完，可續抽
-    pStatus("已圈 "+mc+" 格，尚未連線 ── 撐得不錯！按「抽出兩個」繼續。","safe");}
+    pStatus("已圈 "+mc+" 格，尚未連線，撐得不錯！按「抽出兩個」繼續。","safe");}
 }
 function pLine(){
   const L=[];for(let r=0;r<P.size;r++)L.push(Array.from({length:P.size},(_,c)=>[r,c]));
@@ -778,14 +792,14 @@ function dDraw(){
   let j=Math.floor(Math.random()*(N-1))+1;if(j>=i)j++;
   D.drawn.push(i,j);D.pairs.push([i,j]);
   dStage(i,j);
-  document.getElementById("d_status").textContent="只圈你格單上有的 ── 兩個都有就被迫二選一（圈一個、另一個這輪放掉），都沒有就跳過。";
+  document.getElementById("d_status").textContent="圈你格單上有的那個（已圈過就只能圈另一個）。";
   dChips();
 }
 function dStage(a,b){
   const st=document.getElementById("d_stage");
   if(a==null){st.innerHTML="<div class='stage-empty'>按「抽出兩個」開始</div>";return;}
   st.innerHTML="<div class='pick a'><div class='opt'>數字一</div><div class='val'>"+a+"</div></div>"+
-    "<div class='vs'>VS</div>"+
+    "<div class='vs'>或</div>"+
     "<div class='pick b'><div class='opt'>數字二</div><div class='val'>"+b+"</div></div>";
 }
 function dChips(){
@@ -800,7 +814,7 @@ document.getElementById("d_draw").onclick=dDraw;
 // 紙本生成器
 // ============================================================
 const G={size:5,theme:"num",pp:2};
-document.querySelectorAll("#g_size button").forEach(b=>b.onclick=()=>{seg(b,"#g_size");G.size=+b.dataset.size;gInfo();});
+document.querySelectorAll("#g_size button").forEach(b=>b.onclick=()=>{seg(b,"#g_size");G.size=+b.dataset.size;refreshThemeOptions("g_theme",G.size,v=>{G.theme=v;});gInfo();});
 document.querySelectorAll("#g_pp button").forEach(b=>b.onclick=()=>{seg(b,"#g_pp");G.pp=+b.dataset.pp;gInfo();});
 document.getElementById("g_theme").onchange=e=>G.theme=e.target.value;
 document.getElementById("g_count").oninput=gInfo;
@@ -814,7 +828,7 @@ function drawCardCanvas(grid,size){
   x.fillStyle="#3f7d76";x.font="bold 44px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
   x.textAlign="center";x.textBaseline="middle";x.fillText("「不」賓果",S/2,64);
   x.fillStyle="#6b6357";x.font="20px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
-  x.fillText("圈成一線就出局 ── 圈最少 / 沒連線者勝",S/2,96);
+  x.fillText("圈成一線就出局，圈最少 / 沒連線者勝",S/2,96);
   const headerBottom=Math.round(S*0.145),avail=S-headerBottom-Math.round(S*0.07);
   const gridTop=headerBottom+(avail-(cell*size))/2;
   for(let r=0;r<size;r++)for(let c=0;c<size;c++){
@@ -822,8 +836,16 @@ function drawCardCanvas(grid,size){
     x.fillStyle="#fffdf8";x.strokeStyle="#3a352c";x.lineWidth=3;
     rr(x,gx+4,gy+4,cell-8,cell-8,14);x.fill();x.stroke();
     x.fillStyle="#3a352c";const txt=String(grid[r][c]);
-    let fs=Math.min(cell*0.42,46);if(txt.length>=3)fs=Math.min(cell*0.26,30);else if(txt.length===2)fs=Math.min(cell*0.34,38);
+    const inner=cell-16;                       // 框格內可用邊長（扣框線與留白）
+    // 目標字高：單字最大、字越多越小；再用實際量測寬度收斂，確保不超出框格
+    let fs;
+    if(txt.length<=1) fs=inner*0.66;
+    else if(txt.length===2) fs=inner*0.52;
+    else fs=inner*0.34;
+    // 量測寬度，若超出可用寬度則等比縮小
     x.font="bold "+fs+"px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    let w=x.measureText(txt).width;
+    if(w>inner){ fs=fs*inner/w; x.font="bold "+fs+"px 'Noto Sans TC','Microsoft JhengHei',sans-serif"; }
     x.textAlign="center";x.textBaseline="middle";x.fillText(txt,gx+cell/2,gy+cell/2+2);
   }
   x.fillStyle="#6b6357";x.font="18px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
@@ -840,11 +862,27 @@ function gPDF(){
   const count=Math.max(1,Math.min(60,+document.getElementById("g_count").value||12));
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"pt",format:"a4"});
   const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
-  const baseSeed=(Date.now()&0xffffffff)>>>0,margin=28;let layout;
-  if(G.pp===1){const w=Math.min(pw-margin*2,ph-margin*2);layout=[{x:(pw-w)/2,y:(ph-w)/2,s:w}];}
-  else if(G.pp===2){const w=pw-margin*2;const gap=ph-margin*2-w*2;layout=[{x:margin,y:margin,s:w},{x:margin,y:margin+w+Math.max(10,gap),s:w}];}
-  else{const w=(pw-margin*3)/2;const colX=[margin,margin*2+w];const freeV=ph-w*2;const vg=freeV/3;
-    layout=[{x:colX[0],y:vg,s:w},{x:colX[1],y:vg,s:w},{x:colX[0],y:vg*2+w,s:w},{x:colX[1],y:vg*2+w,s:w}];}
+  const baseSeed=(Date.now()&0xffffffff)>>>0,margin=24,gapV=16,gapH=16;
+  let layout;
+  // 卡片為正方形：邊長 s 必須同時 ≤ 寬度約束 與 高度約束，確保整頁塞得下
+  if(G.pp===1){
+    const s=Math.min(pw-margin*2, ph-margin*2);
+    layout=[{x:(pw-s)/2, y:(ph-s)/2, s}];
+  }else if(G.pp===2){            // 1 欄 2 列
+    const sW=pw-margin*2;
+    const sH=(ph-margin*2-gapV)/2;
+    const s=Math.min(sW,sH);
+    const totalH=s*2+gapV, y0=(ph-totalH)/2, x=(pw-s)/2;
+    layout=[{x, y:y0, s},{x, y:y0+s+gapV, s}];
+  }else{                          // 2 欄 2 列
+    const sW=(pw-margin*2-gapH)/2;
+    const sH=(ph-margin*2-gapV)/2;
+    const s=Math.min(sW,sH);
+    const totalW=s*2+gapH, totalH=s*2+gapV;
+    const x0=(pw-totalW)/2, y0=(ph-totalH)/2;
+    layout=[{x:x0,y:y0,s},{x:x0+s+gapH,y:y0,s},
+            {x:x0,y:y0+s+gapV,s},{x:x0+s+gapH,y:y0+s+gapV,s}];
+  }
   for(let i=0;i<count;i++){const slot=i%G.pp;if(i>0&&slot===0)doc.addPage();
     const L=layout[slot];const cv=drawCardCanvas(makeCard(G.theme,G.size,(baseSeed+i*2654435761)>>>0),G.size);
     doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",L.x,L.y,L.s,L.s);}
@@ -853,6 +891,8 @@ function gPDF(){
 document.getElementById("g_pdf").onclick=()=>{try{gPDF();}catch(e){alert("PDF 產生失敗："+e.message);console.error(e);}};
 
 // 初始
+refreshThemeOptions("p_theme",P.size,v=>{P.theme=v;});
+refreshThemeOptions("g_theme",G.size,v=>{G.theme=v;});
 pNew();gInfo();gPreview();
 </script>
 </body>
